@@ -301,3 +301,7 @@ The Kyro admin dashboard includes a full-featured GraphQL playground available a
 - **Keyboard shortcuts** — `Cmd+Enter` (send), `Cmd+Shift+P` (prettify)
 - **Response metadata** — execution timing and status code displayed below results
 - **Copy / Download response** — copy result JSON to clipboard or download as a file
+
+## Studio/headless delivery in 0.15.0
+
+Headless mode omits layout choices/settings from the generated response schema and projects block values to content only. Globally enabled Studio returns full composition trees by default. Send GraphQL requests to the same endpoint with `?representation=content` to request content-only values explicitly. The representation is request-wide, including multiple aliased root queries. Full output is rejected when Studio is disabled. Stored layouts are retained, and layout writes are rejected in headless mode unless saved layouts/settings remain unchanged.

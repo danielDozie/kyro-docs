@@ -5,6 +5,8 @@ description: Learn how to customize the Kyro CMS Admin Dashboard and extend the 
 
 # Admin Customization
 
+For navigation, appearance, search, media tools, and developer pages, see [Admin Workspace](./admin-workspace).
+
 Kyro CMS is designed to be highly extensible. While the core system provides a robust API and Admin UI, you will inevitably encounter use-cases specific to your business logic. You can handle these requirements using **Plugins** and **Admin UI Customization**.
 
 ## The Plugin System

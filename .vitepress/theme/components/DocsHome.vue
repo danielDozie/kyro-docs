@@ -131,8 +131,8 @@ const faqs = [
     a: "Kyro is an open source headless CMS built for Astro. Define your content in TypeScript to generate an admin dashboard and REST, GraphQL, tRPC, and WebSocket APIs.",
   },
   {
-    q: "Is Kyro ready for production?",
-    a: "Kyro is in active development and has not reached a stable v1.0 release. Explore it, try it in development, and read the development status before considering a production project.",
+    q: "How quickly is Kyro evolving?",
+    a: "Kyro is evolving quickly. APIs, configuration, data structures, and behavior may change between releases. Review the changelog and upgrade guide when updating.",
     link: "/development-status",
     label: "Read the development status",
   },
@@ -602,8 +602,8 @@ onBeforeUnmount(() => {
       <aside class="development shell">
         <span class="status-dot" aria-hidden="true"></span>
         <p>
-          Kyro is in active development and has not reached a stable v1.0
-          release. It is not yet fully ready for production use.
+          Kyro is evolving quickly. APIs, configuration, and behavior may change
+          between releases. Review the changelog when updating.
           <a href="/development-status"
             >Read the development status <span aria-hidden="true">↗</span></a
           >

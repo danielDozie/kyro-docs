@@ -2,7 +2,7 @@
   <div v-if="isVisible" ref="banner" class="announcement-banner">
     <div class="banner-content">
       <p>
-        <strong>Notice:</strong> Kyro CMS is currently in active development. It has not reached a stable v1.0 release and is not yet fully ready for production use.
+        Kyro CMS is evolving quickly. APIs, configuration, and behavior may change between releases.
       </p>
       <a href="/development-status" class="learn-more-link">Learn more &rarr;</a>
     </div>

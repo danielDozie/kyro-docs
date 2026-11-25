@@ -238,3 +238,11 @@ const tokens = extractDesignTokens(config);
 const cssString = exportTokensAsCss(tokens);
 const tailwindTheme = exportTokensAsTailwind(tokens);
 ```
+
+## Admin control conventions
+
+The compact admin layouts use semantic text, surface, border, and accent colors in light and dark themes. Adjacent fields use the shared `--kyro-field-gap` spacing token, including nested groups, tabs, and array items.
+
+Field menus match the trigger width. Action menus use a content-sized width. Menus retain a subtle outer border and keyboard focus indication. Selected relationships use accent-text and accent-surface tokens together to preserve contrast.
+
+Shared modal and search backdrops use a literal neutral black at 60% opacity with 4px blur. Avoid theme-inverted foreground tokens for overlays, since those can produce a white wash in dark mode. The full-image lightbox retains its stronger backdrop.

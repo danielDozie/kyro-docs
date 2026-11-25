@@ -1,128 +1,34 @@
 ---
-title: Content Health & SEO Quality Auditor
-description: Autonomous quality auditor for identifying missing SEO tags, image accessibility gaps, and schema validation issues across collections.
+title: Content Health
+description: Review content quality, filter issues, and open affected documents in Kyro Admin.
 ---
 
-# Content Health & SEO Quality Auditor
+# Content Health
 
-The **Content Health & Quality Auditor** is an autonomous scanning subsystem integrated into Kyro CMS. It continuously evaluates documents across registered collections to detect incomplete metadata, missing image alt-texts, broken references, and non-compliant fields before content is published or deployed.
+Open `/admin/content-health` to run checks over the documents returned by the content-health endpoint. Refresh reruns the report. This view is a diagnostic report, rather than a publishing gate.
 
-## Diagnostic Categories
+## Checks
 
-The auditor examines documents across four core quality vectors:
+The auditor inspects SEO metadata where configured, image alt text, required fields, and URL syntax. It validates URL formatting and protocols. It does not perform HTTP reachability checks for every external URL or guarantee that every relationship target exists.
 
-```mermaid
-graph TD
-    A[Content Health Auditor] --> B[SEO & Metadata]
-    A --> C[Image Accessibility]
-    A --> D[Schema Validation]
-    A --> E[Dead Link Detection]
+## Reading the report
 
-    B --> B1["Meta Titles (50-60 chars)"]
-    B --> B2["Meta Descriptions (120-160 chars)"]
-    B --> B3["OpenGraph Social Preview Tags"]
+The summary shows quality score, scanned documents, issues, and healthy documents. Multiple issues can belong to one document. The overall report score is the percentage of scanned documents without issues.
 
-    C --> C1["Descriptive Image Alt-Text"]
-    C --> C2["Focal Point Alignment"]
+Diagnostics can be viewed by category or collection. The issue list supports category and collection filters. Expand Suggested fix for remediation guidance, then use the editor link to change the affected document. A filtered empty list means no issues match the current filter.
 
-    D --> D1["Required Field Non-Emptiness"]
-    D --> D2["Relationship ID Integrity"]
+The audit endpoint supplies its report at `/api/content-health` subject to administrator access. Images and focal points should also be checked in their actual page layouts.
 
-    E --> E1["Internal Cross-References"]
-    E --> E2["External HTTP Dead Links"]
+## Programmatic access
+
+Use the authenticated REST report endpoint for integrations.
+
+```ts
+const response = await fetch(new URL('/api/content-health', cmsOrigin), {
+  headers: { Authorization: `Bearer ${adminToken}` },
+});
+if (!response.ok) throw new Error(`Audit failed (${response.status})`);
+const report = await response.json();
 ```
 
-### 1. SEO & Social Metadata
-- **Meta Title Check**: Verifies presence and optimal length (between 40 and 65 characters).
-- **Meta Description Check**: Flags missing descriptions or lengths outside the optimal 120–160 character snippet window.
-- **OpenGraph & Twitter Cards**: Validates presence of `og:title`, `og:description`, and `og:image`.
-
-### 2. Image Accessibility
-- **Descriptive Alt-Text**: Scans all `upload` and `media` field values to verify descriptive text is provided.
-- **AI Alt-Text Integration**: Works directly with the Vision AI plugin in `@kyro-cms/ai` to offer one-click remediation.
-
-### 3. Schema & Constraint Validation
-- **Required Fields**: Detects empty strings or null values stored in fields marked `required: true`.
-- **Relationship Integrity**: Confirms referenced document IDs exist in their target collections and have not been orphaned.
-
-### 4. Dead Link Detection
-- **Internal Cross-References**: Flags broken internal slug paths or deleted referenced entries.
-
-## Admin Dashboard Interface
-
-The audit dashboard is available in the Kyro Admin panel at `/admin/content-health` (or under the **Security & Monitoring** / **Dashboard** navigation).
-
-### Key Dashboard Sections
-
-1. **Overall Health Status Banner**: Displays global repository health percentage and high-level health state (Optimal vs. Action Required).
-2. **Four-Metric Grid**:
-   - **Quality Score**: Weighted aggregate score across all documents.
-   - **Scanned Docs**: Total count of evaluated documents.
-   - **Active Issues**: Number of warning or critical issues identified.
-   - **Perfect Docs**: Count of documents meeting 100% compliance.
-3. **Category Diagnostics Card**: Breakdown of compliance percentages by category (*SEO & Metadata*, *Image Accessibility*, *Schema Validation*, *Dead Link Detection*).
-4. **Actionable Issues Feed**: Filterable list of specific document defects, including:
-   - Defect type badge (`seo`, `accessibility`, `validation`).
-   - Collection slug and document title.
-   - Actionable recommendation copy.
-   - Direct **Fix** button that navigates to the document editor form.
-
-## Programmatic Auditing
-
-You can invoke the content auditor programmatically in custom scripts, background cron jobs, or CI/CD pipelines:
-
-```typescript
-import { auditContentHealth } from "@kyro-cms/core";
-import config from "./kyro.config";
-
-async function runHealthCheck() {
-  // Fetch collection data from your database adapter
-  const auditResult = await auditContentHealth({
-    collections: config.collections,
-    fetchDocuments: async (collectionSlug) => {
-      // Return array of documents for collection
-      return await myDatabaseAdapter.find(collectionSlug);
-    },
-  });
-
-  console.log(`Content Health Score: ${auditResult.score}%`);
-  console.log(`Total Issues Found: ${auditResult.issues.length}`);
-
-  for (const issue of auditResult.issues) {
-    console.warn(`[${issue.severity.toUpperCase()}] ${issue.collection}/${issue.documentId}: ${issue.message}`);
-  }
-
-  if (auditResult.score < 80) {
-    process.exit(1); // Fail CI build if content quality drops below threshold
-  }
-}
-
-runHealthCheck();
-```
-
-## Audit Result Interface
-
-```typescript
-export interface AuditReport {
-  score: number; // 0 to 100
-  totalDocuments: number;
-  scannedAt: string; // ISO 8601 timestamp
-  issues: Array<{
-    id: string;
-    type: "seo" | "accessibility" | "validation" | "link";
-    severity: "critical" | "warning" | "info";
-    collection: string;
-    documentId: string;
-    documentTitle?: string;
-    field?: string;
-    message: string;
-    recommendation?: string;
-  }>;
-  categories: {
-    seo: number;
-    accessibility: number;
-    validation: number;
-    links: number;
-  };
-}
-```
+Keep administrator credentials on the server. The report contains issue and collection summaries for the documents scanned by the endpoint.

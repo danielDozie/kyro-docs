@@ -9,6 +9,33 @@ Kyro CMS follows [semantic versioning](https://semver.org/). Future breaking cha
 
 ---
 
+## v0.15.0
+
+Upgrade Core and Admin together to 0.15.0. Use Studio 0.2.0 for the matching renderer and Create 0.12.76 when generating new projects. Other packages retain independent versions.
+
+**Breaking change:** Studio is now globally opt-in with `studio: { enabled: true }`. With Studio omitted or disabled, layout choices/settings are hidden and saved wrappers remain read-only; public delivery returns content only. Enabling Studio returns the full layout tree. Audit frontend consumers before changing mode. Saved documents are never flattened merely by toggling configuration.
+
+REST and GraphQL request URLs accept `?representation=content`. tRPC find/findByID accept `representation: "content"`. `full` is rejected in headless mode. The authenticated admin retains a private canonical representation for safe editing.
+
+Flatten documents explicitly through **More actions → Convert / recover**. One protected snapshot per document is saved before conversion and replaced on a later conversion; conversion and recovery create drafts without publishing. Supported adapters add the `recovery` column/field automatically when initializing version storage. Normal retention does not remove the slot; explicit history/document deletion does. Unsupported adapters cannot convert. See [Studio](../guides/studio#explicit-conversion-and-recovery).
+
+Layout controls are grouped into Content / Design / Misc. Typography offers a curated Google Fonts selector; selected fonts are fetched from Google, so self-hosted deployments with a restrictive CSP must permit the font stylesheet/font hosts or use system/site fonts. CSS editing accepts declarations only, not selectors or at-rules.
+
+Existing collection draft settings are preserved. Newly generated posts/pages default to drafts with explicit settings taking precedence. Confirm `versions.drafts: true` for editorial collections that need isolation. Immediate-save collections now show Save changes.
+
+Public frontend reads using authenticated credentials should pass `draft=false`. The editor deliberately loads drafts to continue work after refresh.
+
+Custom selectors replace native menus in the admin. Menus match field width and retain borders. Keyboard navigation, outside dismissal, and reduced-motion preferences remain supported. Audit-event details now expand inline.
+
+Crop and hotspot settings retain originals. Custom frontend renderers must apply metadata through the resize endpoint or their own rendering pipeline. See [Media storage](../guides/media-storage).
+
+## v0.14.0
+
+- **Kyro Studio Opt-In (`@kyro-cms/core` v0.14.0, `@kyro-cms/admin` v0.14.0)**: Collections opting into visual page composition via `admin.studio: { field: "content" }` now enforce recursive layout grammar and resource bounds on all REST, GraphQL, and tRPC writes. Standard collections without `admin.studio` remain unaffected.
+- **Optimistic Concurrency Control (`@kyro-cms/core` v0.14.0)**: Clients sending `If-Match` or `baseUpdatedAt` on updates will receive HTTP `409 CONCURRENT_MODIFICATION` with `latestDoc` if the document changed since load. Admin editors automatically retain local state on conflict.
+- **Public Form Submissions (`@kyro-cms/core` v0.14.0)**: Frontends rendering Studio `formBlock` components should submit to `POST /api/forms/:id/submit` instead of writing directly to `/api/form-entries`. Anonymous direct access to `/api/form-entries` remains disabled.
+- **Media Placement Crop & Hotspot (`@kyro-cms/core` v0.14.0, `@kyro-cms/studio` v0.1.0)**: Existing scalar string media IDs (`"media-1"`) and string arrays continue to work unchanged. Per-placement transforms (`{ id, metadata: { crop, hotspot } }`) are automatically preserved through validation, storage, population, and `/api/media/resize`, and collapse back to scalar IDs when cleared.
+
 ## v0.13.10
 
 - **Config Transpilation Externalization (`@kyro-cms/admin` v0.13.7)**: The admin integration's background config loader now treats all packages as external during build. No action required; projects using `defineKyroConfig` with storage or server adapters will automatically avoid dynamic require errors.

@@ -1007,3 +1007,9 @@ EmbeddingConfig: {
 | Tabbed admin UI | `tabs` |
 | File upload | `upload` |
 | Non-stored custom UI | `ui` |
+
+## Shared admin field controls
+
+Select fields use custom menus with trigger-matched width and keyboard navigation. Single and multiple selection remain supported, including dynamic options, read-only controls, and empty states. Group, tab, collapsible, and array layouts share field spacing.
+
+Upload fields support original media IDs and per-placement crop/hotspot metadata. See [Media storage](./media-storage) for the placement shape and preservation of original files.

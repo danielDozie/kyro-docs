@@ -1,24 +1,14 @@
 # Development Status
 
-Thank you for your interest in Kyro CMS! 
+## November 2026 workspace update
 
-Please be aware that Kyro CMS is currently in **active development** and has not yet reached a stable `v1.0` release. 
+Studio page composition is implemented as an opt-in editor over the existing document and draft workflow. The admin includes editor choice, adaptive panels, media framing tools, compact developer diagnostics, and inline audit details. Future Astro source-code synchronization and deployment integrations remain separate roadmap items. See the Studio and Admin Workspace guides for the implemented workflow.
 
-## What does this mean?
 
-While we are working hard to make Kyro CMS the most powerful Astro-native headless CMS, it is currently in a pre-release phase. This means:
+Kyro CMS is in active development. APIs, configuration formats, data structures, and behavior may change between releases, including changes that require migration.
 
-- **Breaking Changes:** APIs, configuration formats, and database schemas may change between minor versions without backward compatibility.
-- **Bugs and Issues:** You may encounter bugs, incomplete features, or unoptimized performance in certain areas.
-- **Documentation:** Our documentation is still being written and may not cover all features or edge cases.
+## Keeping up with changes
 
-## Is it ready for production?
+Review the [Changelog](/changelog) and [Upgrade Guide](/reference/upgrade-guide) before updating. Pin package versions so upgrades are deliberate, and test changes against your application and content.
 
-**Not yet.** We strongly advise against using Kyro CMS for mission-critical production applications at this time. 
-
-However, we encourage you to:
-- Use it for side projects, prototypes, and experiments.
-- Test its features and build local applications.
-- Provide feedback, report bugs, and contribute to our GitHub repository.
-
-We are actively working towards a stable `v1.0` release. Stay tuned for updates and check our [Changelog](/changelog) for the latest improvements.
+Features and documentation continue to evolve. Report issues and share feedback through the project repository.

@@ -23,6 +23,8 @@ For example, you can use webhooks to:
 5. Choose which events to subscribe to
 6. Click **Create webhook**
 
+The developer view uses compact endpoint rows and delivery-test feedback. Use the help dialog for request format and signature details. Its overlay follows the shared dark neutral backdrop.
+
 ### Via SDK
 
 ```typescript

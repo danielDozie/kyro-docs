@@ -225,3 +225,9 @@ The Blocks Builder supports direct copy-and-paste functionality to speed up layo
 * **Keyboard Shortcuts:**
   * **Paste Block:** Focus the blocks field container and press `Ctrl + V` (Windows/Linux) or `Cmd + V` (macOS). Kyro will parse the clipboard content and automatically append the block to the list if the structural JSON is valid.
 * **Format validation:** When pasting, Kyro validates that the clipboard data matches the block schema. If you copy a block and try to paste it into a blocks field that doesn't support that block slug, the paste operation is safely ignored to maintain data integrity.
+
+## Studio layouts and compact inspectors
+
+With global Studio enabled, Section, Container, Row, Column and Grid expose compact Content / Design / Misc inspectors. Design groups structure, spacing, appearance, sizing and typography; Misc groups positioning, responsive overrides, IDs/classes and declaration-only CSS. Contextual fields reveal media backgrounds, overlays and per-side spacing only when relevant. Font selection offers site/system fonts and 14 curated Google Fonts; icon fields support Lucide/Heroicons.
+
+Without Studio, layout insertion/design controls are hidden. Existing layouts show Read-only labels while their content remains editable. The block change border uses `--kyro-sidebar-text-active` and persists for draft changes until publication. See [Studio](./studio) for delivery modes and explicit conversion/recovery.

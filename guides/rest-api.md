@@ -245,3 +245,17 @@ curl "http://localhost:4321/api/posts?depth=2"
 ```
 
 Populates related documents up to two levels deep.
+
+## Draft reads and audit filters
+
+Use `draft=false` explicitly when rendering published content with authenticated server credentials. The admin requests draft content to continue editing saved changes. See [Drafts and versioning](./drafts-versions).
+
+The admin audit log supports exact `userId`, action, and outcome filters. A successful-outcome filter must distinguish `success=false` from an omitted filter. The Activity log displays matching event details inline.
+
+`GET /api/health` reports the installed core package version. Use the admin API health view for the broader metrics report.
+
+## Studio and headless representation
+
+In 0.15.0, global `studio: { enabled: true }` returns full compositions. Omitted/disabled Studio returns content-only output: layout wrappers/settings are omitted and nested content keeps document order. `?representation=content` explicitly requests this projection in either mode; `?representation=full` is rejected in headless mode. Mode changes preserve canonical stored data but change the response contract. Authenticated admin-session editing uses a private canonical representation.
+
+Draft-enabled documents expose authenticated `GET /api/:collection/:id/composition` for the conversion summary/revision and single recovery snapshot. `POST` to that path with `{ action: "convert", revision }` creates a protected snapshot and converted draft; `{ action: "recover", revision, versionId }` restores into a draft. Neither action publishes. See [Studio conversion](./studio#explicit-conversion-and-recovery).

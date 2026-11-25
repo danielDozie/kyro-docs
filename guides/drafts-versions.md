@@ -1,228 +1,83 @@
 ---
 title: Drafts & Versioning
-description: Unified save system with draft/publish workflows, version history, autosave, and the X-Draft header pattern.
+description: Draft isolation, autosave, version history, and explicit publishing in Kyro CMS.
 ---
 
 # Drafts & Versioning
 
-Kyro CMS provides a built-in versioning system where each document can have multiple versions. The latest version determines the document's status (`draft`, `published`, etc.). The main document table keeps a lightweight `status` column for fast filtering without joining the versions table.
+Draft snapshots and the published document are tracked separately when drafts are enabled. A published document can have newer unpublished changes while retaining its published status.
 
-## Per-Collection Configuration
-
-Enable versioning and drafts on a per-collection basis:
+## Configuration
 
 ```ts
-import { defineKyroConfig } from "@kyro-cms/core";
+import { defineKyroConfig } from '@kyro-cms/core';
 
 export default defineKyroConfig({
-  collections: [
-    {
-      name: "posts",
-      fields: [/* ... */],
-      versions: {
-        drafts: true,       // Enable draft/publish workflow (default: false)
-        maxPerDoc: 10,      // Max versions per doc, older pruned (default: 10)
-        retainDeleted: 30,  // Days to retain deleted versions (default: 30)
-      },
-    },
-  ],
-});
-```
-
-| Option           | Type      | Default | Description                              |
-|------------------|-----------|---------|------------------------------------------|
-| `drafts`         | `boolean` | `false` | Enable draft/publish workflow            |
-| `maxPerDoc`      | `number`  | `10`    | Max versions kept per doc; oldest pruned |
-| `retainDeleted`  | `number`  | `30`    | Days to retain versions after deletion   |
-
-## Unified Save Flow
-
-All write requests go through the same PATCH/POST endpoints. Whether a write creates a draft or publishes is controlled by the `X-Draft` HTTP header.
-
-### Create
-
-| Request | Behaviour |
-|---------|-----------|
-| `POST /api/posts` with `X-Draft: true` | Creates as draft, status = `draft` |
-| `POST /api/posts` without `X-Draft` header | Creates as published, status = `published` |
-
-### Update
-
-| Request | Behaviour |
-|---------|-----------|
-| `PATCH /api/posts/:id` with `X-Draft: true` | Saves as draft version, status stays `draft` |
-| `PATCH /api/posts/:id` with `X-Draft: false` (or no header) | Publishes, status becomes `published` |
-
-### Reading Drafts
-
-| Request | Behaviour |
-|---------|-----------|
-| `GET /api/posts/:id?draft=true` | Returns version-merged document |
-| `GET /api/posts/:id?draft=false` | Returns published document only |
-| `GET /api/posts/:id` (no param) | Authenticated users see version-merged; anonymous see published |
-
-## Autosave
-
-PATCH with `X-Draft: true` and `?autosave=true` reuses a single version slot instead of creating a new version every time. The autosave column in the `kyro_versions` table marks these rows. The `findVersions` endpoint excludes autosave rows (shows only manual saves). Pruning logic also skips autosave versions.
-
-```bash
-curl -X PATCH http://localhost:4321/api/posts/abc123 \
-  -H "Content-Type: application/json" \
-  -H "X-Draft: true" \
-  -d '{"title": "Autosaved draft"}' \
-  "?autosave=true"
-```
-
-## Version History
-
-`GET /api/posts/:id/_versions` returns all non-autosave versions for a document.
-
-```json
-[
-  {
-    "id": "v1",
-    "documentId": "abc123",
-    "data": { "title": "Version 1" },
-    "status": "published",
-    "createdAt": "2025-06-01T00:00:00Z",
-    "createdBy": "user_123"
-  }
-]
-```
-
-The Admin UI sidebar shows the version list with preview, compare, and restore actions.
-
-## Status Lifecycle
-
-Documents toggle freely between draft and published:
-
-```
-draft → published → draft → published
-```
-
-No separate publish, unpublish, or draft-snapshot endpoints are needed. Every write via the `X-Draft` header transitions the status automatically.
-
-## GraphQL Mutations
-
-When versioning with drafts is enabled, mutations accept a `draft` argument:
-
-```graphql
-mutation {
-  createPost(data: { title: "Draft post" }, draft: true) {
-    doc { id title }
-  }
-}
-
-mutation {
-  updatePost(id: "abc", data: { title: "Updated" }, draft: true) {
-    doc { id title }
-  }
-}
-```
-
-Queries return published documents by default. Authenticated requests can access draft content via the `draft` argument.
-
-## REST Draft Parameter (`?draft=true` vs `?draft=false`)
-
-The `?draft` query parameter on GET requests controls whether published or draft data is returned:
-
-| Value | Behavior | Access Requirements | Use Case |
-|---|---|---|---|
-| `false` *(or omitted)* | **Published Version Only** — returns the live published document (`status: "published"`). | Public / Anonymous | Default for public website visitors. |
-| `true` | **Latest Working Draft** — returns the latest draft revisions (`status: "draft"` or unpublished changes). | Requires Admin Auth OR valid `&kyroToken=<token>` | Live previews, staging reviews, and editor approvals. |
-
-### What Happens When an Item Has No Draft?
-- **Published with No Pending Edits**: If you query `?draft=true` on a document that is already published and has no working draft, Kyro **automatically falls back to the published record**. You will never get a 404 simply because no draft edits exist.
-- **Draft Only (Never Published)**: If a public visitor queries a draft-only item without `?draft=true`, Kyro filters it out and returns `404 Not Found` to keep unpublished work private.
-- **Collections Without Drafts**: If a collection has `drafts: false`, all saves are immediately live; `?draft=true` and `?draft=false` return the same live record.
-
-## Live Preview & Preview Tokens
-
-Kyro CMS includes an integrated live preview system that allows editors to preview unpublished draft content in full fidelity directly within the Admin UI.
-
-### Live Preview Workflow
-
-1. Click the **Preview** button in the document action bar or press `Cmd/Ctrl + P`.
-2. The editor expands to a **full-width interactive live viewport** embedded directly in the admin.
-3. The server generates a signed preview JWT token (`kyroToken`) valid for 1 hour.
-4. The embedded iframe requests your frontend route with `?draft=true&kyroToken=<token>`, displaying unpublished draft states in real time.
-5. The preview header bar includes a **Reload Preview** button (`RefreshCw`), **Open in New Tab** (`ExternalLink`), and live connecting indicators.
-
-### Customizing the Preview URL in Collections or Overrides
-
-By default, preview URLs resolve to `/:collection/:slug` (or `/:collection/:id`). You can customize this logic directly on the collection definition or via `admin.collectionOverrides`:
-
-```typescript
-// In kyro.config.ts or collection file
-import { defineCollection } from "@kyro-cms/core";
-
-export const Products = defineCollection({
-  slug: "products",
-  admin: {
-    preview: (doc, { token }) => {
-      const identifier = doc.slug || doc.id;
-      return `/menu/${identifier}?draft=true&kyroToken=${token}`;
-    },
-  },
-  fields: [/* ... */],
-});
-```
-
-Or in `collectionOverrides`:
-
-```typescript
-export default defineKyroConfig({
-  admin: {
-    collectionOverrides: {
-      products: {
-        admin: {
-          preview: (doc, { token }) => `/menu/${doc.slug || doc.id}?draft=true&kyroToken=${token}`,
-        },
-      },
+  collections: {
+    posts: {
+      slug: 'posts',
+      fields: [{ name: 'title', type: 'text', required: true }],
+      versions: { drafts: true, maxPerDoc: 10 },
     },
   },
 });
 ```
 
-### Reading Draft Content in Astro Pages
+Draft isolation requires `versions.drafts: true`. Version history alone does not enable a separate editorial publishing workflow.
 
-In your Astro page templates, inspect the query parameters and pass `draft` and `token` to the Kyro Client:
+Newly generated posts and pages default to drafts, while explicit collection settings take precedence. Existing installations keep their configuration. Operational collections such as orders and users should use their intended immediate-save behavior.
 
-```astro
----
-// src/pages/menu/[slug].astro
-import Layout from "../../layouts/Layout.astro";
-import { client } from "../../lib/kyro";
+## Saving and publishing
 
-const { slug } = Astro.params;
-const isDraft = Astro.url.searchParams.get("draft") === "true";
-const kyroToken = Astro.url.searchParams.get("kyroToken");
+| Operation | Request | Effect |
+| --- | --- | --- |
+| Create a draft | `POST /api/posts` with body `status: "draft"` | Creates a draft document |
+| Save a draft revision | `PATCH /api/posts/:id` with `X-Draft: true` | Stores a draft snapshot and retains the published record |
+| Autosave | Same PATCH with `?autosave=true` | Marks the saved draft as an autosave |
+| Publish | PATCH with `X-Draft: false` and body `status: "published"` | Writes the main document and records the publishing state |
 
-const product = await client.collection("products").findBySlug(slug, {
-  draft: isDraft,
-  token: kyroToken,
-});
+Use explicit status values when creating or publishing. The create route reads the submitted document body; do not rely on the draft header alone for POST requests.
 
-if (!product) {
-  return Astro.redirect("/404");
-}
----
+Updates accept `baseUpdatedAt` or `If-Match` for optimistic concurrency. A conflicting update returns HTTP 409. Resolve the conflict before retrying with a newer base.
 
-<Layout title={`${product.name} | Lagos Buka`}>
-  <h1>{product.name}</h1>
-  <p>{product.description}</p>
-  {isDraft && <div class="preview-badge">Live Preview Mode</div>}
-</Layout>
-```
+## Editor state
 
-## Admin UI
+Unsaved changes are local edits awaiting persistence. Unpublished changes are saved draft edits awaiting publishing. Saving a draft can clear the first state while Publish changes remains available.
 
-When versioning is enabled for a collection, the Admin UI adapts with:
+The editor reports Syncing and Synced for draft persistence. It loads the latest authorized draft after refresh so work can continue. Publish promotes the edited document to published output. Immediate-save collections use Save changes and Saved.
 
-- **Save Draft / Publish buttons** in the ActionBar
-- **Status badges** (`Draft`, `Published`, `Unpublished Changes`) in list and detail views
-- **Autosave indicator** showing real-time draft status
-- **Version history panel** with preview, compare, and restore
-- **Action Bar View Reset** — switching documents automatically resets the active tab to `Edit`
+Version history provides previous revisions and restore actions. Restore a revision into the editing workflow, review it, and publish when ready.
+
+## Reading content
+
+| Request | Result |
+| --- | --- |
+| `GET /api/posts/:id?draft=true` | Authorized draft-merged document |
+| `GET /api/posts/:id?draft=false` | Published document view |
+| Authenticated request without a draft parameter | Can return a draft-merged document |
+| Anonymous request | Subject to public access and published-content rules |
+
+Request `draft=false` for public rendering, particularly when a frontend server uses privileged credentials. Saving draft metadata does not itself make the draft public.
+
+Studio and the structured editor share the same page document and draft lifecycle. See [Studio](./studio).
 
 
+## Version history endpoint
+
+`GET /api/posts/:id/_versions` lists the document's version history subject to access control. Autosave snapshots are omitted from the manual version list. The admin History view supports inspection, comparison, and restoration.
+
+## Preview links
+
+Use the editor Preview action to open the configured frontend preview. Studio can create a document-scoped preview session through `POST /api/studio/preview-session`. See [Studio](./studio) for the preview token and frontend integration contract. Keep draft access separate from ordinary public reads.
+
+### Protected composition recovery
+
+Converting a Studio document to content only first creates a protected recovery snapshot. It is retained independently of `versions.maxPerDoc`, excluded from autosave reuse and latest-draft loading, and can be restored into an unpublished draft through **More actions → Convert / recover**. Conversion and recovery leave published content unchanged. Explicitly deleting the document or its complete history also deletes these snapshots. See the [Studio guide](./studio.md#explicit-conversion-and-recovery).
+
+Only one recovery snapshot is offered per document. Each new conversion updates that protected slot to the latest pre-conversion state rather than accumulating recovery entries.
+
+## Document status and change indicators
+
+A document without a published baseline is a Draft, shown in neutral gray. Published documents with newer draft edits show Published · Modified in the document browser and Unpublished draft in the editor. A left border on changed blocks uses `--kyro-sidebar-text-active` and remains after sync until the changes are published; it indicates a difference from the published baseline, not a pending network save.
+
+History displays the latest 15 snapshots in compact rows, with comparison and restoration available. This display limit does not delete older history. The API tab separately offers Published response, Draft response and Editor data, so local edits are not mislabeled as server responses.
