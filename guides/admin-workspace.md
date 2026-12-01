@@ -15,11 +15,11 @@ Universal search opens from Search anything or the shortcut shown in the header.
 
 ## Pages and editors
 
-The Studio launcher opens the page editor chooser. Choose Studio for visual composition or the structured editor for field-based editing. Both edit the same document. Changing editor requires acknowledging the layout warning. Save pending work before switching.
+The Studio launcher opens Studio directly. With global Studio enabled, collections configured for Studio use it exclusively; standard list, create, and edit routes redirect there. Other collections keep the standard editor. Disabling Studio restores standard authoring without deleting saved layouts.
 
 Studio has independently collapsible, resizable library and inspector panels. The library adapts to panel width. A compact viewport menu offers desktop, tablet, and mobile canvas sizes. The canvas follows the active theme.
 
-See [Studio](./studio) and [Drafts and versioning](./drafts-versions) for configuration and publishing behavior.
+See [Structured editor](./structured-editor), [Studio](./studio), and [Drafts and versioning](./drafts-versions) for configuration and publishing behavior.
 
 ## Media library
 

@@ -69,6 +69,8 @@ export class CustomStripePlugin extends KyroPlugin {
 
 The Admin Dashboard is built with React. You can inject your own custom React components into specific slots within the UI.
 
+To add a React tile to the Admin Overview dashboard, see [Dashboard widgets](./dashboard-widgets). This is separate from custom block preview widgets and the Astro Dev Toolbar widget.
+
 ### Custom Fields
 
 If the 21 built-in field types aren't enough, you can build your own. For example, a custom color picker:

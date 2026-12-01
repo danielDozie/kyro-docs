@@ -7,6 +7,28 @@ description: Visual page composition on top of Kyro CMS's canonical headless doc
 
 Kyro Studio is an optional visual page composer built directly on top of Kyro CMS's headless engine. Every page remains a **single canonical document** with **one composition field** (`admin.studio.field`, defaulting to `content`), ensuring Design, Content, Settings, and Version History all read and write the exact same data without secondary tables or saved HTML blobs.
 
+## When to use Studio
+
+Use Studio when editors need to compose pages and see their layout as they work. It suits landing pages, campaign pages, and reusable page sections that need visual arrangement rather than a fixed frontend template.
+
+- **See the composition:** select a component in Layers or on the live canvas and edit the same document.
+- **Control the design:** adjust structure, spacing, backgrounds, typography, and responsive settings in the inspector.
+- **Reuse content:** combine schema-defined components with shared media and relationships.
+- **Keep publishing deliberate:** changes sync into drafts; publishing remains a separate action.
+- **Keep the data accessible:** page composition stays in structured data, with no separate saved HTML store.
+
+Studio previews the configured component renderer. If your public frontend uses a different renderer or stylesheet, verify the final output there too. If you mainly need reusable content and want presentation entirely in your frontend, use the [Structured editor](./structured-editor).
+
+## Enable Studio globally
+
+In your existing `defineKyroConfig` configuration, set:
+
+```ts
+studio: { enabled: true },
+```
+
+Keep your existing adapter, authentication, and collection configuration, then restart the application. This enables Studio availability; only eligible collections configured with `admin.studio` use it. Other collections remain in the structured editor.
+
 ## Enabling Studio on a Collection
 
 Opt any collection into Studio in your collection schema via `admin.studio`:
@@ -27,6 +49,17 @@ export const pagesCollection = {
   ],
 };
 ```
+
+## Your first editing session
+
+1. Open Studio from the sidebar or open a configured collection. Its list, create, and edit routes open in Studio automatically.
+2. Use **Insert** on the left to add a page-level component. Use **Add** in a selected component’s Contents to insert inside it.
+3. Select a component in Layers or on the canvas. **Component** edits its content; **Design** edits its presentation; **Page** contains document-level settings.
+4. Expand nested layers, follow parent breadcrumbs, or close the selected component to return to its parent. The sidebar stays open.
+5. Check desktop, tablet, and mobile canvas sizes. Resize or collapse the side panels to give the canvas more room.
+6. Wait for draft synchronization or save explicitly, then publish when ready. Undo and Redo restore the relevant editing context along with the change.
+
+Studio is the exclusive authoring workspace for eligible collections while globally enabled. There is no per-document editor switch. The top-level Content view contains document fields; layout composition belongs in the canvas workspace.
 
 ## Finite Layout Grammar & Server Validation
 
@@ -76,21 +109,48 @@ Clearing transforms (`crop: null, hotspot: null`) automatically collapses the st
 
 ## Editor workflow
 
-Enable `versions: { drafts: true }` on Studio collections. Open the page collection to choose Studio or the structured editor. The sidebar Studio link leads to this choice. Changing editors shows a layout warning, and pending changes must be saved before navigation.
+Enable `versions: { drafts: true }` and `admin.studio` on Studio collections, plus global `studio.enabled`. These collections open exclusively in Studio. Standard list, create, and edit URLs redirect to Studio, including `?view=structured`; there is no editor chooser or switch-editor action. Other collections keep their standard editor. Disabling global Studio restores standard authoring and preserves saved layouts.
 
 The library and inspector can close and resize independently. The insertion library changes column count with panel width. The viewport switcher is a compact menu. Settings excludes the composition content and slug controls shown elsewhere.
 
 Crop and hotspot editing supports selectable output previews and original-image access. See [Media storage](./media-storage) for metadata and delivery parameters.
 
-## Layout styling
+## Layout and element design
 
-Layout inspectors group Structure, Spacing, Appearance, Item sizing, Typography, Position, Responsive, and Attributes & CSS. A small diagram illustrates the flow. Individual side spacing is disclosed on demand. Background-specific controls follow the selected preset, color, gradient, image, or video type.
+Select an element and open **Design**. Layouts and content elements share the same design controls where those properties apply. The fields available depend on the component schema. Typography is omitted for non-text elements; media controls appear on media elements.
 
-Background image/video fields use the media library. Overlays provide color and opacity, and images support fit and position controls. Layouts support dimensions, borders, radius, opacity, typography, offsets, stacking order, flex sizing, and grid spans. Grid spans use automatic placement on smaller screens.
+### Colors and backgrounds
 
-Tablet overrides apply at 1024px and below, and mobile overrides at 600px and below. Padding, gaps, direction, and grid columns can be overridden.
+Click a color swatch to open the custom picker. Use the color area, hue/opacity sliders, or HEX/RGB values. Keyboard users can adjust saturation and brightness under **Color channels**. **Transparent** keeps an explicit transparent value; **Inherit** clears the setting.
 
-Custom IDs and classes attach to the layout wrapper. The CSS editor accepts declarations and custom properties for that wrapper, overriding visual controls. Use frontend classes and stylesheets for selectors, pseudo-states, and at-rules. The Icon element uses a searchable Lucide/Heroicons picker.
+Theme swatches store named references for Primary, Surface, Soft surface, Text, Muted text, and Border. They follow the shared renderer's palette through its `--studio-*` variables. Choosing a custom color replaces that reference with an explicit value. Theme previews in the admin identify the role; a public frontend that overrides the renderer's palette supplies the final token colors.
+
+Background choices expose only their relevant controls. Choose None, Preset, Color, Gradient, Image, or Video where supported. Image/video backgrounds use the media library and can include overlays. Gradients support two to eight stops: edit each color, drag its stop along the strip or type a position, then use the angle dial or numeric value. A media position grid offers all nine anchors.
+
+### Measurements and units
+
+Each measurement has its own unit selector beside the value. Depending on the property, available units include px, rem, em, %, vw, vh, dvw, dvh, ch, ex, in, cm, mm, pt, and pc. Unsupported units are hidden for that property. A unit change keeps the numeric value; it does not guess a conversion.
+
+- Use rem for measurements relative to the root font size, and em relative to the element's font size.
+- Use % for relationships to a containing dimension where CSS permits it, or viewport units for viewport-relative sizing.
+- Use physical units such as in, cm, mm, pt, or pc when they fit your design. Browsers resolve them as CSS units; they do not guarantee a physical screen measurement.
+- Opacity and grid spans use their own numeric scales. Line height is a unitless multiplier; stacking order and flex grow/shrink do not have length units.
+
+Auto, Fill, Fit, and Custom sizing choices reveal exact measurements when needed. Fill uses 100%; Fit uses `fit-content`. Parent constraints and custom CSS still affect the final layout. Grid controls provide visual cell choices and precise numeric entry.
+
+### Spacing, borders, and shadows
+
+Click a side in the padding/margin box to edit that measurement and its unit. Link sides to change them together, or choose a pixel spacing preset. Presets operate on the selected side unless sides are linked. Row and column gaps remain available under **More options**.
+
+Border and corner diagrams let you edit individual edges or corners, with optional linking. Shadow previews offer presets; Custom reveals offsets, blur, spread, and color. Opacity, typography, and other bounded visual properties pair sliders with numeric inputs. Sliders cover useful working ranges; exact inputs remain available for supported values outside those ranges.
+
+### Typography, positioning, and responsive context
+
+Typography includes a font preview and controls for font family, size, weight, line height, tracking, and alignment. See [Fonts and icon selection](#fonts-and-icon-selection) for loading behavior. Position choices reveal a directional offset editor where applicable. Custom IDs, classes, and CSS declarations remain direct inputs. The CSS editor accepts declarations and custom properties; use frontend stylesheets for selectors, pseudo-states, and at-rules.
+
+Desktop, tablet, and mobile contexts show inherited values and explicit overrides. Tablet applies at 1024px and below; mobile applies at 600px and below. Resetting a property removes both its explicit value and its unit in the active context. A theme-token reference remains linked until replaced or reset. Continuous slider, color, gradient-stop, or angle-dial gestures form one undo step.
+
+The icon picker includes library filters, categories, search, and a selected-icon preview. Icon IDs remain available for precise entry.
 
 ## Headless mode and content-only APIs
 

@@ -11,7 +11,11 @@ A per-request `RelationLoader` batches relationship resolution across all querie
 
 ## Naming Conventions
 
-Types use **PascalCase** — `Post`, `PostInput`, `PostWhereInput`. Mutations follow a **verb+Object** pattern: `createPost`, `updatePost`, `deletePost`. Queries use **plural** for list results (`posts`) and **singular** for single document lookup (`post`). The **count pattern** uses `countPosts`. Block types are prefixed with `Block`: `BlockHero`, `BlockCtaBanner`.
+Types use **PascalCase** — `Post`, `PostInput`, `PostWhereInput`. Mutations follow a **verb+Object** pattern: `createPost`, `updatePost`, `deletePost`. Queries use **plural** for list results (`posts`) and **singular** for single document lookup (`post`). The **count pattern** uses `countPosts`.
+
+Block output types are scoped to the collection or global and block field that contains them. A page block in the `pages.content` field is named `Page_Hero`; an inline `headingElement` inside that block is named `PageHero_HeadingElement`. A block with the same slug in another field receives a different type name, so GraphQL types remain unique. Global blocks include their global and field path, for example `SiteSettingHeaderFooterSettingsGroup_Button`.
+
+Use GraphQL introspection or the admin GraphQL Explorer's schema panel to confirm generated names for your configuration. When a block moves to another field, its GraphQL type name changes with that field.
 
 ### Naming Reference
 
@@ -22,7 +26,9 @@ Types use **PascalCase** — `Post`, `PostInput`, `PostWhereInput`. Mutations fo
 | Plural query | `posts(where: PostWhereInput)` |
 | Singular query | `post(id: ID!)` |
 | Count query | `countPosts(where: PostWhereInput)` |
-| Block prefix | `BlockHero`, `BlockCtaBanner` |
+| Page content block | `Page_Hero`, `Page_CtaBanner` |
+| Nested element block | `PageHero_HeadingElement` |
+| Global block | `SiteSettingHeaderFooterSettingsGroup_Button` |
 
 ## Typed Filter Inputs
 
@@ -129,12 +135,12 @@ query {
   page(id: "abc") {
     title
     content {
-      ... on BlockHero {
+      ... on Page_Hero {
         blockType
         heading
         ctaLabel
       }
-      ... on BlockCtaBanner {
+      ... on Page_CtaBanner {
         blockType
         message
       }

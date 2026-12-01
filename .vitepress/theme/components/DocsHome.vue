@@ -182,7 +182,7 @@ onMounted(() => {
     { threshold: 0.15 },
   );
   root.value
-    ?.querySelectorAll(".reveal-word")
+    ?.querySelectorAll(".reveal-word, .authoring-mode")
     .forEach((word) => observer.observe(word));
 });
 onBeforeUnmount(() => {
@@ -418,38 +418,84 @@ onBeforeUnmount(() => {
       </section>
 
       <section class="editor-section" aria-labelledby="editor-title">
-        <div class="shell editor-layout">
-          <div class="editor-copy">
-            <span class="eyebrow">THE HUMAN SIDE OF HEADLESS</span>
-            <h2 id="editor-title">Built in code.<br />Made for people.</h2>
-            <p>
-              Your schema becomes a workspace for creating, organizing, and
-              publishing content. No separate admin project to wire up.
-            </p>
-            <a class="text-link" href="/guides/field-types"
-              >Meet your content toolkit <PhArrowUpRight :size="18"
-            /></a>
-            <div class="editor-tags">
-              <span>Reusable blocks</span><span>Media library</span
-              ><span>Drafts &amp; versions</span>
-            </div>
+        <div class="shell authoring-section">
+          <header class="authoring-heading">
+            <span class="eyebrow">TWO WAYS TO CREATE</span>
+            <h2 id="editor-title">Your content.<br />Your way to create.</h2>
+            <p>Work with structured fields for headless content, or enable Studio to compose pages visually. Both use Kyro’s schemas, drafts, and publishing workflow.</p>
+          </header>
+          <div class="authoring-modes">
+            <article class="authoring-mode authoring-mode-structured" aria-labelledby="structured-title">
+              <figure class="authoring-drawing">
+                <svg viewBox="0 0 520 280" role="img" aria-labelledby="structured-art-title">
+                  <title id="structured-art-title">Structured editor: schema fields become a document with a title, image, and synced draft.</title>
+                  <path class="authoring-grid" d="M0 70h520M0 140h520M0 210h520M65 0v280M130 0v280M195 0v280M260 0v280M325 0v280M390 0v280M455 0v280" />
+                  <rect class="art-glyph-bg" x="16" y="16" width="32" height="32" rx="6" />
+                  <g class="art-glyph" transform="translate(24 24)"><path d="M3 1h7l3 3v11H3ZM9 1v4h4M6 8h4M6 11h4" /></g>
+                  <rect class="art-window" x="102" y="28" width="316" height="224" rx="8" />
+                  <path class="art-line" d="M102 62h316" />
+                  <g class="art-dots"><circle cx="118" cy="45" r="2"/><circle cx="128" cy="45" r="2"/><circle cx="138" cy="45" r="2"/></g>
+                  <text class="art-small" x="154" y="49">Pages / Home</text>
+                  <text class="art-label" x="124" y="88">Title</text>
+                  <rect class="art-active" x="124" y="98" width="272" height="32" rx="3" />
+                  <defs><clipPath id="authoring-title-reveal"><rect class="art-typing-mask" x="134" y="101" width="230" height="26" /></clipPath></defs>
+                  <text class="art-ink art-typed-title" clip-path="url(#authoring-title-reveal)" x="136" y="119">A place for your next idea.</text>
+                  <path class="art-accent-line art-edit-caret" d="M137 107v16" aria-hidden="true" />
+                  <text class="art-label" x="124" y="154">Featured image</text>
+                  <rect class="art-field" x="124" y="164" width="272" height="42" rx="3" />
+                  <rect class="art-soft" x="132" y="172" width="26" height="26" rx="2" />
+                  <path class="art-line" d="m136 191 6-7 5 5 4-4 4 6M171 181h106m-106 9h70" />
+                  <text class="art-small" x="124" y="232">Draft</text>
+                  <g class="art-sync-status"><path class="art-accent-line" d="m326 227 4 4 8-8" />
+                  <text class="art-accent-text" x="345" y="232">Synced</text></g>
+                </svg>
+              </figure>
+              <div class="authoring-mode-copy">
+                <span class="authoring-mode-name">Structured editor</span>
+                <h3 id="structured-title">Model content.<br />Build your frontend.</h3>
+                <p>Edit content through schema-defined fields and deliver it through clean APIs.</p>
+                <a class="text-link" href="/guides/structured-editor">Explore the editor <PhArrowUpRight :size="18" /></a>
+              </div>
+            </article>
+            <article class="authoring-mode authoring-mode-studio" aria-labelledby="studio-title">
+              <figure class="authoring-drawing">
+                <svg viewBox="0 0 520 280" role="img" aria-labelledby="studio-art-title">
+                  <title id="studio-art-title">Studio: a layer tree, selected page section, and design inspector work together on a live canvas.</title>
+                  <path class="authoring-grid" d="M0 70h520M0 140h520M0 210h520M65 0v280M130 0v280M195 0v280M260 0v280M325 0v280M390 0v280M455 0v280" />
+                  <rect class="art-glyph-bg" x="8" y="8" width="32" height="32" rx="6" />
+                  <g class="art-glyph" transform="translate(16 16)"><rect x="1" y="1" width="14" height="14" rx="1"/><path d="M1 5h14M5 5v10"/></g>
+                  <rect class="art-window" x="32" y="28" width="456" height="224" rx="8" />
+                  <path class="art-line" d="M32 62h456M133 62v190M391 62v190" />
+                  <g class="art-dots"><circle cx="48" cy="45" r="2"/><circle cx="58" cy="45" r="2"/><circle cx="68" cy="45" r="2"/></g>
+                  <text class="art-small" x="84" y="49">Home</text>
+                  <text class="art-small" x="237" y="49">Desktop</text>
+                  <text class="art-label" x="46" y="87">Layers</text>
+                  <rect class="art-active art-layer-selection" x="41" y="100" width="83" height="25" rx="2" />
+                  <text class="art-accent-text" x="49" y="116">Section</text>
+                  <path class="art-line" d="M53 135v39m0-37h9m-9 18h9m-9 18h9M69 137h40m-40 18h30m-30 18h34" />
+                  <rect class="art-field" x="149" y="82" width="226" height="150" rx="2" />
+                  <rect class="art-active art-canvas-selection" x="163" y="112" width="198" height="100" rx="0" />
+                  <path class="art-ink-line art-canvas-title" d="M180 133h145m-145 10h108" />
+                  <path class="art-line" d="M180 163h150m-150 8h120" />
+                  <rect class="art-accent-fill" x="180" y="185" width="68" height="14" rx="2" />
+                  <path class="art-cursor art-select-cursor" d="m341 191 5 23 5-8 9-2Z" />
+                  <text class="art-label" x="403" y="87">Design</text>
+                  <path class="art-line" d="M403 106h32m-32 23h24m-24 23h31" />
+                  <rect class="art-field art-design-setting" x="445" y="98" width="30" height="14" rx="2" />
+                  <rect class="art-field" x="445" y="121" width="30" height="14" rx="2" />
+                  <rect class="art-soft" x="403" y="169" width="72" height="52" rx="2" />
+                  <rect class="art-field" x="419" y="183" width="40" height="24" rx="0" />
+                </svg>
+              </figure>
+              <div class="authoring-mode-copy">
+                <span class="authoring-mode-name">Studio</span>
+                <h3 id="studio-title">Compose pages.<br />See every change.</h3>
+                <p>Arrange components, adjust design, and preview responsive layouts on a live canvas.</p>
+                <a class="text-link" href="/guides/studio">Explore Studio <PhArrowUpRight :size="18" /></a>
+              </div>
+            </article>
           </div>
-          <figure>
-            <img
-              :src="
-                isDark
-                  ? '/assets/media-library-dark.png'
-                  : '/assets/media-library.png'
-              "
-              width="3584"
-              height="2096"
-              loading="lazy"
-              alt="Kyro CMS media library with image thumbnails and file management tools"
-            />
-            <figcaption>
-              Your content and assets, together in one workspace.
-            </figcaption>
-          </figure>
+          <p class="authoring-note">Studio is optional. Enable it for visual page authoring; leave it disabled for content-focused editing.</p>
         </div>
       </section>
 
@@ -648,7 +694,8 @@ onBeforeUnmount(() => {
       <div class="footer-bottom">
         <span>© {{ new Date().getFullYear() }} Kyro CMS</span
         ><span>Released under the MIT license.</span
-        ><button
+        >
+        <!-- <button
           class="motion-control"
           type="button"
           :aria-pressed="backgroundMotion"
@@ -659,7 +706,8 @@ onBeforeUnmount(() => {
               ? "Pause background motion"
               : "Resume background motion"
           }}</button
-        ><a href="#main-content">Back to top ↑</a>
+        > -->
+        <a href="#main-content">Back to top ↑</a>
       </div>
     </footer>
   </div>
@@ -2016,4 +2064,65 @@ details[open] .faq-plus {
     color: var(--ink);
   }
 }
+
+/* Paired authoring stories, sharing the homepage's paper and accent palette. */
+.authoring-heading { max-width: 760px; }
+.authoring-heading > p { max-width: 640px; margin-top: 24px; color: var(--muted); font-size: 18px; line-height: 28px; }
+.authoring-modes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px; margin-top: 48px; }
+.authoring-mode { min-width: 0; }
+.authoring-mode-structured { --drawing-tone: #415c9b; --drawing-paper: #fff; --mode-link: #415c9b; }
+.authoring-mode-studio { --drawing-tone: #9a3412; --drawing-paper: #fff; --mode-link: #9a3412; }
+.authoring-drawing { margin: 0; color: var(--drawing-tone); background: color-mix(in srgb, var(--drawing-tone) 11%, var(--drawing-paper)); overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+.authoring-drawing svg { display: block; width: 100%; height: auto; fill: none; stroke-width: 1.25; }
+.authoring-grid { stroke: var(--drawing-tone); opacity: .12; }
+.art-window { fill: var(--drawing-paper); stroke: var(--drawing-tone); stroke-opacity: .38; }
+.art-line { stroke: var(--drawing-tone); stroke-opacity: .55; stroke-linecap: round; }
+.art-dots { fill: var(--drawing-tone); opacity: .5; }
+.art-field { fill: color-mix(in srgb, var(--drawing-tone) 9%, var(--drawing-paper)); stroke: var(--drawing-tone); stroke-opacity: .28; }
+.art-soft { fill: color-mix(in srgb, var(--drawing-tone) 9%, var(--drawing-paper)); }
+.art-active { fill: color-mix(in srgb, var(--drawing-tone) 15%, var(--drawing-paper)); stroke: var(--drawing-tone); stroke-opacity: .6; }
+.art-accent-line { stroke: var(--drawing-tone); stroke-width: 2; }
+.art-accent-fill { fill: var(--drawing-tone); }
+.art-ink-line { stroke: var(--drawing-tone); stroke-width: 3; stroke-opacity: .75; }
+.art-cursor { fill: var(--drawing-tone); stroke: var(--drawing-paper); stroke-width: 2; stroke-linejoin: round; }
+.art-glyph-bg { fill: var(--drawing-paper); }
+.art-glyph { stroke: var(--drawing-tone); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.authoring-drawing text { font-family: inherit; stroke: none; }
+.art-small, .art-label { fill: var(--drawing-tone); font-size: 10px; }
+.art-ink { fill: var(--drawing-tone); font-size: 12px; }
+.art-accent-text { fill: var(--drawing-tone); font-size: 10px; }
+.kh-dark .authoring-mode-structured { --drawing-tone: #a0b4e7; --drawing-paper: #181818; --mode-link: #a0b4e7; }
+.kh-dark .authoring-mode-studio { --drawing-tone: #ff9b6b; --drawing-paper: #181818; --mode-link: #ff9b6b; }
+.authoring-mode .text-link { color: var(--mode-link); }
+.authoring-mode-copy { padding-top: 24px; }
+.authoring-mode-name { color: var(--mode-link); font-size: 12px; line-height: 16px; }
+.authoring-mode h3 { margin-top: 12px; color: var(--ink); font-size: 30px; line-height: 36px; letter-spacing: -.035em; font-weight: 500; }
+.authoring-mode-copy p { max-width: 400px; margin-top: 16px; color: var(--muted); font-size: 16px; line-height: 24px; }
+.authoring-mode .text-link { margin-top: 24px; }
+.authoring-note { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 20px; }
+@media(max-width:767px) { .authoring-modes { grid-template-columns: 1fr; gap: 40px; margin-top: 32px; } .authoring-heading > p { font-size: 16px; line-height: 24px; } .authoring-mode h3 { font-size: 24px; line-height: 32px; } }
+
+
+/* One short explanatory sequence; the finished illustration is the default. */
+.art-edit-caret { opacity: 0; }
+.art-typing-mask { transform-box: fill-box; transform-origin: left center; }
+.authoring-mode.is-visible .art-typing-mask { animation: authoring-type 3.6s var(--ease) both; }
+.authoring-mode.is-visible .art-edit-caret { animation: authoring-caret 3.6s var(--ease) both; }
+.authoring-mode.is-visible .art-sync-status { animation: authoring-sync 3.6s var(--ease) both; }
+.authoring-mode.is-visible .art-select-cursor { animation: authoring-cursor 3.6s var(--ease) both; }
+.authoring-mode.is-visible :is(.art-layer-selection, .art-canvas-selection) { animation: authoring-select 3.6s var(--ease) both; }
+.authoring-mode.is-visible .art-canvas-title { animation: authoring-adjust 3.6s var(--ease) both; }
+.authoring-mode.is-visible .art-design-setting { animation: authoring-design 3.6s var(--ease) both; }
+@keyframes authoring-type { 0%,12% { transform: scaleX(0); } 54%,100% { transform: scaleX(1); } }
+@keyframes authoring-caret { 0%,8% { opacity: 0; transform: translateX(0); } 12% { opacity: 1; transform: translateX(0); } 50% { opacity: 1; transform: translateX(139px); } 58%,100% { opacity: 0; transform: translateX(139px); } }
+@keyframes authoring-sync { 0%,58% { opacity: 0; transform: translateY(3px); } 76%,100% { opacity: 1; transform: translateY(0); } }
+@keyframes authoring-cursor { 0%,8% { opacity: 0; transform: translate(24px,18px); } 28%,100% { opacity: 1; transform: translate(0,0); } }
+@keyframes authoring-select { 0%,24% { opacity: 0; } 36%,100% { opacity: 1; } }
+@keyframes authoring-adjust { 0%,36% { transform: translateY(5px); } 64%,100% { transform: translateY(0); } }
+@keyframes authoring-design { 0%,34%,86%,100% { opacity: 1; } 50%,68% { opacity: .35; } }
+@media(prefers-reduced-motion:reduce) {
+  .authoring-mode.is-visible :is(.art-typing-mask,.art-edit-caret,.art-sync-status,.art-select-cursor,.art-layer-selection,.art-canvas-selection,.art-canvas-title,.art-design-setting) { animation: none; }
+  .art-edit-caret { opacity: 0; }
+}
+
 </style>
