@@ -5,6 +5,8 @@ description: Visual page composition on top of Kyro CMS's canonical headless doc
 
 # Kyro Studio
 
+> **Development status:** Active development of Kyro Studio is currently paused. This guide describes the feature as it exists today; its availability and documented behavior remain as described below.
+
 Kyro Studio is an optional visual page composer built directly on top of Kyro CMS's headless engine. Every page remains a **single canonical document** with **one composition field** (`admin.studio.field`, defaulting to `content`), ensuring Design, Content, Settings, and Version History all read and write the exact same data without secondary tables or saved HTML blobs.
 
 ## When to use Studio

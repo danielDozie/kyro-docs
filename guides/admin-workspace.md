@@ -15,7 +15,7 @@ Universal search opens from Search anything or the shortcut shown in the header.
 
 ## Pages and editors
 
-The Studio launcher opens Studio directly. With global Studio enabled, collections configured for Studio use it exclusively; standard list, create, and edit routes redirect there. Other collections keep the standard editor. Disabling Studio restores standard authoring without deleting saved layouts.
+The Studio launcher opens Studio directly. With global Studio enabled, collections configured for Studio use it exclusively; standard list, create, and edit routes redirect there. Other collections keep the standard editor. Disabling Studio restores standard authoring without deleting saved layouts. **Active development of Kyro Studio is currently paused; see the [Studio guide](./studio) for the feature's current documentation.**
 
 Studio has independently collapsible, resizable library and inspector panels. The library adapts to panel width. A compact viewport menu offers desktop, tablet, and mobile canvas sizes. The canvas follows the active theme.
 

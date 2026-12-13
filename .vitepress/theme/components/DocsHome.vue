@@ -491,6 +491,7 @@ onBeforeUnmount(() => {
                 <span class="authoring-mode-name">Studio</span>
                 <h3 id="studio-title">Compose pages.<br />See every change.</h3>
                 <p>Arrange components, adjust design, and preview responsive layouts on a live canvas.</p>
+                <p class="studio-status-note">Active development of Kyro Studio is currently paused.</p>
                 <a class="text-link" href="/guides/studio">Explore Studio <PhArrowUpRight :size="18" /></a>
               </div>
             </article>
@@ -2098,6 +2099,7 @@ details[open] .faq-plus {
 .authoring-mode-name { color: var(--mode-link); font-size: 12px; line-height: 16px; }
 .authoring-mode h3 { margin-top: 12px; color: var(--ink); font-size: 30px; line-height: 36px; letter-spacing: -.035em; font-weight: 500; }
 .authoring-mode-copy p { max-width: 400px; margin-top: 16px; color: var(--muted); font-size: 16px; line-height: 24px; }
+.authoring-mode-copy .studio-status-note { margin-top: 10px; color: var(--mode-link); font-size: 13px; line-height: 19px; }
 .authoring-mode .text-link { margin-top: 24px; }
 .authoring-note { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 20px; }
 @media(max-width:767px) { .authoring-modes { grid-template-columns: 1fr; gap: 40px; margin-top: 32px; } .authoring-heading > p { font-size: 16px; line-height: 24px; } .authoring-mode h3 { font-size: 24px; line-height: 32px; } }
